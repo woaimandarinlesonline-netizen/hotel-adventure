@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel Adventure – Mini Game Bahasa Indonesia</title>
+<style>
+:root{--navy:#10243b;--gold:#d6ad55;--cream:#fff9ec;--ink:#243247}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#10243b,#203d5b);color:var(--ink);min-height:100vh;display:grid;place-items:center;padding:18px}
+.app{width:min(760px,100%);background:var(--cream);border-radius:22px;overflow:hidden;box-shadow:0 18px 50px #0005}
+header{background:var(--navy);color:white;padding:25px;text-align:center;border-bottom:5px solid var(--gold)}
+header h1{margin:0 0 7px;font-size:clamp(25px,5vw,36px)}header p{margin:0;color:#f5dfae}
+main{padding:clamp(18px,4vw,32px)}.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#5b6470;font-size:14px;margin-bottom:15px}
+.progress{height:9px;background:#e5dfd2;border-radius:20px;overflow:hidden;margin-bottom:22px}.bar{height:100%;width:0;background:var(--gold);transition:width .25s}
+h2{font-size:22px;margin:0 0 14px;color:var(--navy)}.question{font-size:20px;line-height:1.5;margin:12px 0 22px}
+.answers{display:grid;gap:11px}.answer{border:2px solid #e3dccd;background:white;border-radius:13px;padding:14px 16px;text-align:left;font-size:16px;cursor:pointer;color:var(--ink)}.answer:hover{border-color:var(--gold)}.answer:disabled{cursor:default}.answer.correct{border-color:#238653;background:#e9f7ef}.answer.wrong{border-color:#bd4545;background:#fff0f0}
+.feedback{min-height:28px;font-weight:bold;margin:16px 0;color:#285b3f}.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:15px}
+button.primary{background:var(--navy);color:white;border:0;border-radius:12px;padding:13px 22px;font-size:16px;cursor:pointer}button.primary:disabled{opacity:.4;cursor:not-allowed}
+.small{color:#68717c;font-size:13px}.hidden{display:none}.result{text-align:center;padding:20px 0}.score{font-size:52px;color:var(--navy);font-weight:bold;margin:10px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>🏨 HOTEL ADVENTURE</h1><p>Mini Game Bahasa Indonesia untuk Pariwisata & Perhotelan</p></header>
+<main>
+<section id="start">
+<h2>Selamat datang, calon insan perhotelan!</h2>
+<p>Uji pengetahuanmu dari Bab 1 sampai Bab 3: profesi di hotel, fasilitas hotel, dan fasilitas di kamar hotel.</p>
+<p><b>Petunjuk:</b> Pilih satu jawaban yang paling tepat. Setiap jawaban benar mendapat 10 poin.</p>
+<button class="primary" id="startBtn">Mulai Bermain</button>
+<p class="small">15 soal • Pilihan ganda • Bisa dimainkan di HP dan komputer</p>
+</section>
+<section id="game" class="hidden">
+<div class="top"><span id="chapter">Bab 1</span><span id="counter">Soal 1 dari 15</span><span id="score">Skor: 0</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<h2 id="topic">Profesi di Hotel</h2>
+<div class="question" id="question"></div>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="actions"><button class="primary" id="nextBtn" disabled>Soal Berikutnya</button></div>
+</section>
+<section id="result" class="hidden result">
+<h2>Permainan Selesai! 🎉</h2><div class="score" id="finalScore">0/150</div><p id="message"></p>
+<button class="primary" id="againBtn">Main Lagi</button>
+</section>
+</main></div>
+<script>
+const qs=[
+{c:1,t:"Profesi di Hotel",q:"Siapa yang bertugas menyambut tamu dan membantu proses check-in?",a:["Koki","Resepsionis","Petugas keamanan"],k:1,e:"Resepsionis melayani tamu di meja depan hotel."},
+{c:1,t:"Profesi di Hotel",q:"Siapa yang bertugas membawa koper tamu ke kamar?",a:["Petugas bagasi","Kasir","Staf teknik"],k:0,e:"Petugas bagasi membantu membawa barang bawaan tamu."},
+{c:1,t:"Profesi di Hotel",q:"Apa bahasa Mandarin untuk '经理' dalam konteks jabatan manajer?",a:["Kèrén","Jiǔdiàn","Jīnglǐ"],k:2,e:"经理 (jīnglǐ) berarti manajer."},
+{c:1,t:"Profesi di Hotel",q:"Siapa yang menyiapkan dan memasak makanan di dapur hotel?",a:["Koki","Pramu pintu","Petugas kebersihan"],k:0,e:"Koki bertanggung jawab menyiapkan makanan."},
+{c:1,t:"Profesi di Hotel",q:"Petugas yang membersihkan kamar hotel disebut ...",a:["Staf reservasi","Petugas kebersihan","Manajer lobi"],k:1,e:"Petugas kebersihan menjaga kebersihan area hotel."},
+{c:2,t:"Fasilitas di Hotel",q:"Tamu berenang di ...",a:["Ballroom","Kolam renang","Ruang pertemuan"],k:1,e:"Kolam renang adalah fasilitas untuk berenang."},
+{c:2,t:"Fasilitas di Hotel",q:"Apa arti 餐厅 (cāntīng)?",a:["Restoran","Lift","Taman hotel"],k:0,e:"餐厅 berarti restoran."},
+{c:2,t:"Fasilitas di Hotel",q:"Jika ingin berolahraga, tamu pergi ke ...",a:["Spa","Pusat kebugaran","Tempat parkir"],k:1,e:"Pusat kebugaran adalah tempat untuk berolahraga."},
+{c:2,t:"Fasilitas di Hotel",q:"Lift dalam bahasa Mandarin adalah ...",a:["电梯","游泳池","花园"],k:0,e:"电梯 (diàntī) berarti lift."},
+{c:2,t:"Fasilitas di Hotel",q:"Rapat perusahaan biasanya diadakan di ...",a:["Kolam renang","Kafe","Ruang pertemuan"],k:2,e:"Ruang pertemuan digunakan untuk rapat."},
+{c:3,t:"Fasilitas di Kamar Hotel",q:"Benda yang digunakan untuk menghangatkan tubuh saat tidur adalah ...",a:["Selimut","Cermin","Telepon"],k:0,e:"Selimut digunakan untuk menghangatkan tubuh."},
+{c:3,t:"Fasilitas di Kamar Hotel",q:"Apa arti 空调 (kōngtiáo)?",a:["Televisi","AC","Kulkas mini"],k:1,e:"空调 berarti AC."},
+{c:3,t:"Fasilitas di Kamar Hotel",q:"Tamu menggunakan benda apa untuk menyimpan barang berharga?",a:["Tempat sampah","Brankas","Ketel listrik"],k:1,e:"Brankas digunakan untuk menyimpan barang berharga."},
+{c:3,t:"Fasilitas di Kamar Hotel",q:"毛巾 (máojīn) dalam bahasa Indonesia berarti ...",a:["Handuk","Bantal","Seprai"],k:0,e:"毛巾 berarti handuk."},
+{c:3,t:"Fasilitas di Kamar Hotel",q:"Benda untuk memanaskan air di kamar hotel adalah ...",a:["Kulkas mini","Ketel listrik","Lampu"],k:1,e:"Ketel listrik digunakan untuk memanaskan air."}
+];
+let i=0,score=0,locked=false;
+const $=id=>document.getElementById(id);
+function showQuestion(){locked=false;const x=qs[i];$("chapter").textContent="Bab "+x.c;$("counter").textContent=`Soal ${i+1} dari ${qs.length}`;$("score").textContent="Skor: "+score;$("topic").textContent=x.t;$("question").textContent=x.q;$("bar").style.width=(i/qs.length*100)+"%";$("feedback").textContent="";$("nextBtn").disabled=true;$("nextBtn").textContent=i===qs.length-1?"Lihat Hasil":"Soal Berikutnya";$("answers").innerHTML="";x.a.forEach((v,n)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+n)+". "+v;b.onclick=()=>choose(n,b);$("answers").appendChild(b)})}
+function choose(n,btn){if(locked)return;locked=true;const x=qs[i];[...$("answers").children].forEach((b,j)=>{b.disabled=true;if(j===x.k)b.classList.add("correct")});if(n===x.k){score+=10;$("feedback").textContent="Benar! "+x.e}else{btn.classList.add("wrong");$("feedback").textContent="Belum tepat. "+x.e}$("score").textContent="Skor: "+score;$("nextBtn").disabled=false}
+$("startBtn").onclick=()=>{$("start").classList.add("hidden");$("game").classList.remove("hidden");showQuestion()};
+$("nextBtn").onclick=()=>{if(i<qs.length-1){i++;showQuestion()}else{$("game").classList.add("hidden");$("result").classList.remove("hidden");$("finalScore").textContent=score+"/150";$("message").textContent=score>=120?"Hebat! Pengetahuan perhotelanmu sangat baik.":score>=80?"Bagus! Terus berlatih agar semakin mahir.":"Jangan menyerah! Pelajari kembali Bab 1 sampai Bab 3 dan coba lagi."}};
+$("againBtn").onclick=()=>{i=0;score=0;$("result").classList.add("hidden");$("game").classList.remove("hidden");showQuestion()};
+</script>
+</body></html>
